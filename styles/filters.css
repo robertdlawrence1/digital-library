@@ -57,3 +57,58 @@
 .shake {
   animation: shake 0.3s;
 }
+
+/* Search and sort, above the topic filter */
+#search-sort {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 auto 0.5rem;
+  max-width: 40rem;
+}
+
+#book-search {
+  flex: 1 1 16rem;
+  min-width: 0;
+  padding: 0.55rem 0.8rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  color: #1e1e1e;
+}
+
+#book-search:focus,
+#book-sort:focus {
+  outline: 2px solid #4285F4;
+  outline-offset: 1px;
+}
+
+.sort-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.sort-label {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+#book-sort {
+  padding: 0.5rem 0.6rem;
+  font-size: 0.9rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  color: #1e1e1e;
+}
+
+#result-count {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: #666;
+}

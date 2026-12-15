@@ -26,11 +26,26 @@ const moonIcon = `
     icon.innerHTML = isDark ? moonIcon : sunIcon;
   }
 
+  // index.html applies the saved or system theme before first paint;
+  // a click saves the choice, which then overrides the system setting.
   toggleBtn.addEventListener('click', () => {
-    body.classList.toggle('dark-mode');
+    const isDark = body.classList.toggle('dark-mode');
+    try {
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    } catch (err) {
+      // Storage blocked: the toggle still works for this visit.
+    }
     updateIcon();
   });
 
-  // Initial icon
+  // Until a choice is saved, follow the system setting as it changes.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (err) { /* ignore */ }
+    if (saved) return;
+    body.classList.toggle('dark-mode', e.matches);
+    updateIcon();
+  });
+
   updateIcon();
 }

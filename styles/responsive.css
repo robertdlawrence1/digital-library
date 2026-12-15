@@ -3,22 +3,24 @@
   .app-header {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    padding-right: 4rem;
+    align-items: center;
   }
 
   .app-header h1 {
-    font-size: 1.4rem;
+    font-size: 1.6rem;
     line-height: 1.2;
-    margin-bottom: 0.5rem;
+    margin: 0.5rem 1rem 0.75rem;
   }
 
+  /* Sign-in and theme toggle get their own row above the title. */
   .header-controls {
-    flex-direction: column;
-    align-items: flex-end;
+    position: static;
+    order: -1;
+    align-self: flex-end;
+    flex-direction: row;
+    align-items: center;
     gap: 0.5rem;
-    top: 0.75rem;
-    right: 0.75rem;
+    margin: 0.75rem 0.75rem 0;
   }
 
   #theme-toggle {

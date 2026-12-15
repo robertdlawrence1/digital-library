@@ -1,15 +1,13 @@
-import { db } from './auth.js';
-import { collection, getDocs } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
 import { formatTagForCSS } from './utils.js';
 
 let onFilterChange = null;
 
-export async function initFilters(callback) {
+export function initFilters(books, callback) {
   const filterToggle = document.getElementById('filter-toggle');
   const filterButtons = document.getElementById('filter-buttons');
   onFilterChange = callback;
 
-  const allTags = await fetchUniqueTags();
+  const allTags = uniqueTags(books);
 
   allTags.forEach(tag => {
     const formatted = formatTagForCSS(tag);
@@ -35,15 +33,9 @@ function createFilterButton(tag, formattedColorName) {
   return btn;
 }
 
-async function fetchUniqueTags() {
-  const querySnapshot = await getDocs(collection(db, "books"));
+function uniqueTags(books) {
   const tagSet = new Set();
-
-  querySnapshot.forEach((docSnap) => {
-    const tags = docSnap.data().contentTags || [];
-    tags.forEach(tag => tagSet.add(tag));
-  });
-
+  books.forEach((book) => (book.contentTags || []).forEach((tag) => tagSet.add(tag)));
   return Array.from(tagSet).sort();
 }
 
