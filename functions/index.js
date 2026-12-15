@@ -1,19 +1,9 @@
 const { onRequest } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
 const cors = require("cors")({ origin: true });
-const { default: Anthropic } = require("@anthropic-ai/sdk");
-const { zodOutputFormat } = require("@anthropic-ai/sdk/helpers/zod");
-const { z } = require("zod");
+const { Anthropic, MetadataError, generateBookMetadata } = require("./metadata");
 
 admin.initializeApp();
-
-// The shape Claude must return; structured outputs guarantee valid JSON.
-const BookMetadata = z.object({
-  summary: z.string(),
-  pageCount: z.number().int(),
-  yearPublished: z.number().int(), // negative for BCE
-  contentTags: z.array(z.string()),
-});
 
 // Only the library owner may generate metadata (each call costs API credits).
 // Keep in step with OWNER_UID in scripts/config.js and firestore.rules.
@@ -32,7 +22,6 @@ async function getCallerUid(req) {
   }
 }
 
-// Gen 2, region + secret declaration (using serviceAccountEmail explicitly)
 exports.generateMetadataV2 = onRequest({
   region: "us-central1",
   secrets: ["CLAUDE_API_KEY"],
@@ -76,41 +65,14 @@ exports.generateMetadataV2 = onRequest({
       return res.status(400).json({ error: "Missing title or author in request body" });
     }
 
-    const prompt = `
-You are a digital librarian. Given the following book title and author, generate the following:
-- A short summary (1-3 paragraphs, max 8 sentences per paragraph)
-- Estimated page count
-- Estimated year published (use most referenced or most recent edition; a negative number for BCE)
-- A list of contentTags (3-8 keywords describing genre, themes, or topics; match existing Firestore tag list if possible)
-
-Title: ${title}
-Author: ${author}
-`;
-
     try {
       const client = new Anthropic({ apiKey });
-      const response = await client.messages.parse({
-        model: "claude-haiku-5-5",
-        max_tokens: 16000,
-        // A short lookup task: low effort keeps it quick and cheap.
-        output_config: {
-          effort: "low",
-          format: zodOutputFormat(BookMetadata),
-        },
-        messages: [{ role: "user", content: prompt }],
-      });
-
-      if (response.stop_reason === "refusal") {
-        console.warn("Claude declined:", response.stop_details);
-        return res.status(422).json({ error: "Claude declined to describe this book" });
-      }
-      if (!response.parsed_output) {
-        console.error("No parsable output. stop_reason:", response.stop_reason);
-        return res.status(502).json({ error: "Claude returned no usable metadata" });
-      }
-
-      return res.status(200).json(response.parsed_output);
+      const metadata = await generateBookMetadata(client, title, author);
+      return res.status(200).json(metadata);
     } catch (err) {
+      if (err instanceof MetadataError) {
+        return res.status(err.status).json({ error: err.message });
+      }
       if (err instanceof Anthropic.APIError) {
         console.error(`Claude API error ${err.status}:`, err.message);
       } else {
