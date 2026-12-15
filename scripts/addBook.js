@@ -1,29 +1,17 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+import { db, auth, isOwner } from './auth.js';
 import {
-  getFirestore,
   collection,
   addDoc
-} from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
-
-// ✅ Your Firebase config (copied directly from your setup)
-const firebaseConfig = {
-  apiKey: "AIzaSyAC2xKlseyouk18Dr8A-ocoqY77OP56Jtk",
-  authDomain: "digital-library-4f53e.firebaseapp.com",
-  projectId: "digital-library-4f53e",
-  storageBucket: "digital-library-4f53e.firebasestorage.app",
-  messagingSenderId: "775289018267",
-  appId: "1:775289018267:web:86ea3e5cad787a2a0e733e",
-  measurementId: "G-4BVT6LVMHX"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+} from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
 
 const generateMetadata = async ({ title, author }) => {
+  // The function only answers the library owner, proven by this ID token.
+  const idToken = await auth.currentUser.getIdToken();
   const response = await fetch("https://generatemetadatav2-cbrgg4aahq-uc.a.run.app", {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${idToken}`
     },
     body: JSON.stringify({ title, author })
   });
@@ -48,6 +36,11 @@ let generatedBook = null;
 generateBtn.addEventListener("click", async () => {
   const title = titleInput.value.trim();
   const author = authorInput.value.trim();
+
+  if (!isOwner()) {
+    alert("Sign in as the library owner to add books.");
+    return;
+  }
 
   if (!title || !author) {
     alert("Please enter both a title and author.");
@@ -76,7 +69,7 @@ generateBtn.addEventListener("click", async () => {
 
 // ✅ Confirm and add book to Firestore
 confirmBtn.addEventListener("click", async () => {
-  if (!generatedBook) return;
+  if (!generatedBook || !isOwner()) return;
 
   try {
     await addDoc(collection(db, "books"), generatedBook);

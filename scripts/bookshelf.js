@@ -1,4 +1,4 @@
-import { db } from './auth.js';
+import { db, isOwner } from './auth.js';
 import { collection, getDocs, doc, updateDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
 import { formatTagForCSS } from './utils.js';
 
@@ -83,6 +83,8 @@ export function initBookshelf() {
       statusBtns.forEach((btn) => {
         btn.addEventListener('click', async (e) => {
           e.stopPropagation();
+          // Visitors can see the status but only the owner can change it.
+          if (!isOwner()) return;
           statusBtns.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           await updateDoc(doc(db, "books", docId), {

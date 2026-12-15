@@ -9,6 +9,7 @@ import {
   onAuthStateChanged,
   signOut
 } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+import { OWNER_UID } from './config.js';
 
 // Firebase config
 const firebaseConfig = {
@@ -39,7 +40,7 @@ export function initAuth() {
       signInWithPopup(auth, provider)
         .then((result) => {
           const user = result.user;
-          console.log("Signed in as:", user.displayName);
+          console.log("Signed in as:", user.displayName, "uid:", user.uid);
         })
         .catch((error) => {
           console.error("Popup sign-in error:", error);
@@ -61,6 +62,9 @@ export function initAuth() {
 
   // Auto-update UI based on login state
   onAuthStateChanged(auth, (user) => {
+    // Owner-only controls are hidden by CSS unless body has .is-owner.
+    // Firestore rules and the Cloud Function enforce the same check.
+    document.body.classList.toggle('is-owner', isOwner());
     if (user) {
       renderSignOutButton(user);
     } else {
@@ -69,5 +73,8 @@ export function initAuth() {
   });
 }
 
-// Optional: export db and auth if other modules need them
+export function isOwner() {
+  return auth.currentUser?.uid === OWNER_UID;
+}
+
 export { db, auth };
