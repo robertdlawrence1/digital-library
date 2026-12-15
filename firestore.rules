@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Anyone can browse the library; only the owner can add or change books.
+    // Keep the uid in step with OWNER_UID in scripts/config.js and functions/index.js.
+    match /books/{bookId} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.auth.uid == "mhtk9YwTVxaN2bTTWa7K6YBFUL82";
+    }
+  }
+}

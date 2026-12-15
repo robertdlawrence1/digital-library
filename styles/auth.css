@@ -31,3 +31,17 @@
   border-radius: 10px;
   font-size: 0.8rem;
 }
+
+/* Owner-only controls: auth.js adds .is-owner to body for the library owner. */
+body:not(.is-owner) #add-book-form {
+  display: none;
+}
+
+body:not(.is-owner) .status-btn {
+  pointer-events: none;
+  cursor: default;
+}
+
+body:not(.is-owner) .status-btn:not(.active) {
+  opacity: 0.5;
+}
