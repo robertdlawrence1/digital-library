@@ -56,7 +56,9 @@ generateBtn.addEventListener("click", async () => {
 
   try {
     const result = await generateMetadata({ title, author });
-    generatedBook = result;
+    // Claude only returns summary, pageCount, yearPublished and contentTags,
+    // so keep the title and author the user typed.
+    generatedBook = { ...result, title, author };
 
     document.getElementById("preview-title").textContent = generatedBook.title;
     document.getElementById("preview-author").textContent = generatedBook.author;
