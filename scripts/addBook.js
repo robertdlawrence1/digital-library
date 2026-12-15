@@ -1,7 +1,8 @@
 import { db, auth, isOwner } from './auth.js';
 import {
   collection,
-  addDoc
+  addDoc,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
 
 const generateMetadata = async ({ title, author }) => {
@@ -72,7 +73,7 @@ confirmBtn.addEventListener("click", async () => {
   if (!generatedBook || !isOwner()) return;
 
   try {
-    await addDoc(collection(db, "books"), generatedBook);
+    await addDoc(collection(db, "books"), { ...generatedBook, addedAt: serverTimestamp() });
     alert("✅ Book added to your library!");
     previewSection.style.display = "none";
     titleInput.value = "";

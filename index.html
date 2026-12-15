@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Reading Tracker</title>
+  <title>Robert's Reading Record</title>
   <link rel="stylesheet" href="https://use.typekit.net/uxj1bqg.css">
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/theme.css">
@@ -14,8 +14,17 @@
   <link rel="stylesheet" href="styles/responsive.css">
 </head>
 <body>
+  <script>
+    // Apply the saved or system theme before anything paints.
+    try {
+      var savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark' || (!savedTheme && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.body.classList.add('dark-mode');
+      }
+    } catch (e) {}
+  </script>
   <header class="app-header">
-    <h1>My Reading Tracker</h1>
+    <h1>Robert's Reading Record</h1>
     <div class="header-controls">
       <div id="auth-container"></div>
       <button id="theme-toggle" aria-label="Toggle Dark/Light Mode">
@@ -24,6 +33,14 @@
     </div>
   </header>
   <div id="controls">
+    <div id="search-sort">
+      <input type="search" id="book-search" placeholder="Search by title or author" aria-label="Search books by title or author" autocomplete="off" spellcheck="false">
+      <span class="sort-group">
+        <label for="book-sort" class="sort-label">Sort by</label>
+        <select id="book-sort"></select>
+      </span>
+    </div>
+    <p id="result-count" aria-live="polite"></p>
     <button id="filter-toggle">Filter by Topic</button>
     <div id="filter-buttons" class="hidden"></div>
   </div>

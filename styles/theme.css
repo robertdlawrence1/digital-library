@@ -88,3 +88,15 @@ body {
   color: #f0f0f0;
 }
 
+
+.dark-mode #book-search,
+.dark-mode #book-sort {
+  background: #2a2a2a;
+  border-color: #444;
+  color: #f0f0f0;
+}
+
+.dark-mode .sort-label,
+.dark-mode #result-count {
+  color: #bbb;
+}

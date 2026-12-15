@@ -151,11 +151,13 @@ async function runPool(items, concurrency, worker) {
 }
 
 let db = null;
+let FieldValue = null;
 function firestore() {
   if (!db) {
     const admin = require("firebase-admin");
     admin.initializeApp({ projectId: PROJECT_ID });
     db = admin.firestore();
+    FieldValue = admin.firestore.FieldValue;
   }
   return db;
 }
@@ -180,7 +182,12 @@ async function importBooks(books, concurrency) {
   await runPool(books, concurrency, async (book) => {
     try {
       const meta = await generateBookMetadata(client, book.title, book.author);
-      await db.collection("books").add({ ...meta, title: book.title, author: book.author });
+      await db.collection("books").add({
+        ...meta,
+        title: book.title,
+        author: book.author,
+        addedAt: FieldValue.serverTimestamp(),
+      });
       done++;
       console.log(`✔ [${done}/${books.length}] ${book.title} — ${book.author}`);
     } catch (err) {
